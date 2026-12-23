@@ -230,9 +230,9 @@ st.pyplot(fig)
 plt.clf()
 
 # Aggregate monthly profits and transactions
-monthly_net_profit = df_vehicles.groupby(pd.Grouper(key='Date', freq='M'))['Vehicle Total Net Profit'].sum()
-monthly_transactions = df_vehicles.groupby(pd.Grouper(key='Date', freq='M')).size()
-monthly_sales = df_vehicles.groupby(pd.Grouper(key='Date', freq='M'))['Selling Price'].sum()
+monthly_net_profit = df_vehicles.groupby(pd.Grouper(key='Date', freq='ME'))['Vehicle Total Net Profit'].sum()
+monthly_transactions = df_vehicles.groupby(pd.Grouper(key='Date', freq='ME')).size()
+monthly_sales = df_vehicles.groupby(pd.Grouper(key='Date', freq='ME'))['Selling Price'].sum()
 
 # Plot monthly profit and transactions
 st.subheader("Monthly Trends")
@@ -370,4 +370,3 @@ with st.container():
             
         except Exception as e:
             st.error(f"An error occurred: {e}")
-
