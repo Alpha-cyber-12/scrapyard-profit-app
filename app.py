@@ -90,68 +90,79 @@ df['Part Profit Margin (%)'] = (df['Part Profit'] / (df['Selling Price'] - df['P
 st.header("1. Comprehensive Scrapyard Analysis")
 st.markdown("Here, we analyze profitability and transactions across different dimensions.")
 
-# Analysis by Material/Part Type
-st.subheader("Profit by Material/Part Type")
-material_analysis = df.groupby('Material/Part Type').agg(
-    Total_Profit=('Part Profit', 'sum'),
-    Average_Profit=('Part Profit', 'mean'),
-    Average_Profit_Margin=('Part Profit Margin (%)', 'mean')
-).sort_values(by='Total_Profit', ascending=False)
-plt.figure(figsize=(12, 6))
-sns.barplot(x=material_analysis.index, y=material_analysis['Total_Profit'], palette='viridis')
-plt.title('Figure 1.1: Total Profit by Material/Part Type')
-plt.xlabel('Material/Part Type')
-plt.ylabel('Total Profit (₹)')
-plt.xticks(rotation=45, ha='right')
-st.pyplot(plt.gcf())
-plt.clf() # Clear the plot figure for the next one
-
-# Analysis by Vehicle Make & Model
 df_vehicles = df.drop_duplicates(subset=['Vehicle Make & Model', 'Vehicle Year']).copy()
 df_vehicles['Vehicle Total Profit'] = df_vehicles.groupby(['Vehicle Make & Model', 'Vehicle Year'])['Vehicle Total Profit'].transform('mean')
 df_vehicles['Vehicle Total Net Profit'] = df_vehicles.groupby(['Vehicle Make & Model', 'Vehicle Year'])['Vehicle Total Net Profit'].transform('mean')
-vehicle_analysis = df_vehicles.groupby('Vehicle Make & Model').agg(
-    Total_Net_Profit=('Vehicle Total Net Profit', 'sum'),
-    Total_Weight=('Weight (kg)', 'sum'),
-    Total_Transactions=('Selling Price', 'count')
-).sort_values(by='Total_Net_Profit', ascending=False)
-st.subheader("Net Profit by Vehicle Make & Model")
-plt.figure(figsize=(12, 6))
-sns.barplot(x=vehicle_analysis.index, y=vehicle_analysis['Total_Net_Profit'], palette='magma')
-plt.title('Figure 1.2: Total Net Profit by Vehicle Make & Model')
-plt.xlabel('Vehicle Make & Model')
-plt.ylabel('Total Net Profit (₹)')
-plt.xticks(rotation=45, ha='right')
-st.pyplot(plt.gcf())
-plt.clf()
 
-# Analysis by Customer Type
-customer_analysis = df_vehicles.groupby('Customer Type').agg(
-    Total_Net_Profit=('Vehicle Total Net Profit', 'sum'),
-    Number_of_Transactions=('Vehicle Make & Model', 'count')
-).sort_values(by='Total_Net_Profit', ascending=False)
-st.subheader("Net Profit by Customer Type")
-plt.figure(figsize=(8, 6))
-sns.barplot(x=customer_analysis.index, y=customer_analysis['Total_Net_Profit'], palette='crest')
-plt.title('Figure 1.3: Total Net Profit by Customer Type')
-plt.xlabel('Customer Type')
-plt.ylabel('Total Net Profit (₹)')
-st.pyplot(plt.gcf())
-plt.clf()
+# Row 1: Material/Part Type & Vehicle Make & Model side-by-side
+col1, col2 = st.columns(2)
 
-# Analysis by Condition
-condition_analysis = df.groupby('Condition').agg(
-    Total_Net_Profit=('Vehicle Total Net Profit', 'sum'),
-    Average_Profit_Margin=('Part Profit Margin (%)', 'mean')
-).sort_values(by='Total_Net_Profit', ascending=False)
-st.subheader("Net Profit by Vehicle Condition")
-plt.figure(figsize=(8, 6))
-sns.barplot(x=condition_analysis.index, y=condition_analysis['Total_Net_Profit'], palette='rocket')
-plt.title('Figure 1.4: Total Net Profit by Vehicle Condition')
-plt.xlabel('Condition')
-plt.ylabel('Total Net Profit (₹)')
-st.pyplot(plt.gcf())
-plt.clf()
+with col1:
+    st.subheader("Profit by Material/Part Type")
+    material_analysis = df.groupby('Material/Part Type').agg(
+        Total_Profit=('Part Profit', 'sum'),
+        Average_Profit=('Part Profit', 'mean'),
+        Average_Profit_Margin=('Part Profit Margin (%)', 'mean')
+    ).sort_values(by='Total_Profit', ascending=False)
+    fig, ax = plt.subplots(figsize=(6, 4))
+    sns.barplot(x=material_analysis.index, y=material_analysis['Total_Profit'], palette='viridis', ax=ax)
+    ax.set_title('Figure 1.1: Total Profit by Material/Part Type', fontsize=10)
+    ax.set_xlabel('Material/Part Type', fontsize=9)
+    ax.set_ylabel('Total Profit (₹)', fontsize=9)
+    plt.xticks(rotation=30, ha='right', fontsize=8)
+    plt.tight_layout()
+    st.pyplot(fig)
+    plt.clf()
+
+with col2:
+    st.subheader("Net Profit by Vehicle Make & Model")
+    vehicle_analysis = df_vehicles.groupby('Vehicle Make & Model').agg(
+        Total_Net_Profit=('Vehicle Total Net Profit', 'sum'),
+        Total_Weight=('Weight (kg)', 'sum'),
+        Total_Transactions=('Selling Price', 'count')
+    ).sort_values(by='Total_Net_Profit', ascending=False)
+    fig, ax = plt.subplots(figsize=(6, 4))
+    sns.barplot(x=vehicle_analysis.index, y=vehicle_analysis['Total_Net_Profit'], palette='magma', ax=ax)
+    ax.set_title('Figure 1.2: Total Net Profit by Vehicle Make & Model', fontsize=10)
+    ax.set_xlabel('Vehicle Make & Model', fontsize=9)
+    ax.set_ylabel('Total Net Profit (₹)', fontsize=9)
+    plt.xticks(rotation=45, ha='right', fontsize=8)
+    plt.tight_layout()
+    st.pyplot(fig)
+    plt.clf()
+
+# Row 2: Customer Type & Vehicle Condition side-by-side
+col3, col4 = st.columns(2)
+
+with col3:
+    st.subheader("Net Profit by Customer Type")
+    customer_analysis = df_vehicles.groupby('Customer Type').agg(
+        Total_Net_Profit=('Vehicle Total Net Profit', 'sum'),
+        Number_of_Transactions=('Vehicle Make & Model', 'count')
+    ).sort_values(by='Total_Net_Profit', ascending=False)
+    fig, ax = plt.subplots(figsize=(6, 3.5))
+    sns.barplot(x=customer_analysis.index, y=customer_analysis['Total_Net_Profit'], palette='crest', ax=ax)
+    ax.set_title('Figure 1.3: Total Net Profit by Customer Type', fontsize=10)
+    ax.set_xlabel('Customer Type', fontsize=9)
+    ax.set_ylabel('Total Net Profit (₹)', fontsize=9)
+    plt.tight_layout()
+    st.pyplot(fig)
+    plt.clf()
+
+with col4:
+    st.subheader("Net Profit by Vehicle Condition")
+    condition_analysis = df.groupby('Condition').agg(
+        Total_Net_Profit=('Vehicle Total Net Profit', 'sum'),
+        Average_Profit_Margin=('Part Profit Margin (%)', 'mean')
+    ).sort_values(by='Total_Net_Profit', ascending=False)
+    fig, ax = plt.subplots(figsize=(6, 3.5))
+    sns.barplot(x=condition_analysis.index, y=condition_analysis['Total_Net_Profit'], palette='rocket', ax=ax)
+    ax.set_title('Figure 1.4: Total Net Profit by Vehicle Condition', fontsize=10)
+    ax.set_xlabel('Condition', fontsize=9)
+    ax.set_ylabel('Total Net Profit (₹)', fontsize=9)
+    plt.tight_layout()
+    st.pyplot(fig)
+    plt.clf()
 
 
 # --- Part 2: Predictive Modeling ---
@@ -195,13 +206,16 @@ feature_names = preprocessor.get_feature_names_out()
 feature_importances = pd.Series(regressor.feature_importances_, index=feature_names).sort_values(ascending=False)
 
 st.subheader("Feature Importance for Profit Prediction")
-plt.figure(figsize=(12, 6))
-sns.barplot(x=feature_importances, y=feature_importances.index, palette='magma')
-plt.title('Figure 2.1: Feature Importance for Profit Prediction')
-plt.xlabel('Importance')
-plt.ylabel('Feature')
-st.pyplot(plt.gcf())
-plt.clf()
+col_fi, _ = st.columns([2, 1])
+with col_fi:
+    fig, ax = plt.subplots(figsize=(8, 4))
+    sns.barplot(x=feature_importances, y=feature_importances.index, palette='magma', ax=ax)
+    ax.set_title('Figure 2.1: Feature Importance for Profit Prediction', fontsize=10)
+    ax.set_xlabel('Importance', fontsize=9)
+    ax.set_ylabel('Feature', fontsize=9)
+    plt.tight_layout()
+    st.pyplot(fig)
+    plt.clf()
 
 
 # --- Part 3: Time-Series Analysis and Visualization ---
@@ -212,46 +226,53 @@ st.markdown("We analyze historical trends and forecast future profit.")
 daily_net_profit = df_vehicles.groupby('Date')['Vehicle Total Net Profit'].sum()
 daily_transactions = df_vehicles.groupby('Date').size()
 
-# Plot daily profit and transactions
-st.subheader("Daily Trends")
-fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(15, 12))
-sns.lineplot(x=daily_net_profit.index, y=daily_net_profit.values, marker='o', ax=ax1, color='green')
-ax1.set_title('Figure 3.1: Daily Total Net Profit')
-ax1.set_xlabel('Date')
-ax1.set_ylabel('Total Net Profit (₹)')
-ax1.grid(True)
-
-sns.lineplot(x=daily_transactions.index, y=daily_transactions.values, marker='o', ax=ax2, color='orange')
-ax2.set_title('Figure 3.2: Daily Transactions')
-ax2.set_xlabel('Date')
-ax2.set_ylabel('Number of Transactions')
-ax2.grid(True)
-st.pyplot(fig)
-plt.clf()
-
 # Aggregate monthly profits and transactions
 monthly_net_profit = df_vehicles.groupby(pd.Grouper(key='Date', freq='ME'))['Vehicle Total Net Profit'].sum()
 monthly_transactions = df_vehicles.groupby(pd.Grouper(key='Date', freq='ME')).size()
 monthly_sales = df_vehicles.groupby(pd.Grouper(key='Date', freq='ME'))['Selling Price'].sum()
 
-# Plot monthly profit and transactions
-st.subheader("Monthly Trends")
-fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(15, 12))
-sns.lineplot(x=monthly_net_profit.index.astype(str), y=monthly_net_profit.values, marker='o', ax=ax1, color='green')
-ax1.set_title('Figure 3.3: Monthly Total Net Profit')
-ax1.set_xlabel('Month')
-ax1.set_ylabel('Total Net Profit (₹)')
-ax1.grid(True)
-ax1.tick_params(axis='x', rotation=45)
+# Place Daily and Monthly trends side-by-side
+col_d, col_m = st.columns(2)
 
-sns.lineplot(x=monthly_transactions.index.astype(str), y=monthly_transactions.values, marker='o', ax=ax2, color='orange')
-ax2.set_title('Figure 3.4: Monthly Transactions')
-ax2.set_xlabel('Month')
-ax2.set_ylabel('Number of Transactions')
-ax2.grid(True)
-ax2.tick_params(axis='x', rotation=45)
-st.pyplot(fig)
-plt.clf()
+with col_d:
+    st.subheader("Daily Trends")
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(7, 6))
+    sns.lineplot(x=daily_net_profit.index, y=daily_net_profit.values, marker='o', ax=ax1, color='green')
+    ax1.set_title('Figure 3.1: Daily Total Net Profit', fontsize=10)
+    ax1.set_xlabel('Date', fontsize=8)
+    ax1.set_ylabel('Total Net Profit (₹)', fontsize=8)
+    ax1.tick_params(axis='x', rotation=30, labelsize=7)
+    ax1.grid(True)
+
+    sns.lineplot(x=daily_transactions.index, y=daily_transactions.values, marker='o', ax=ax2, color='orange')
+    ax2.set_title('Figure 3.2: Daily Transactions', fontsize=10)
+    ax2.set_xlabel('Date', fontsize=8)
+    ax2.set_ylabel('Transactions', fontsize=8)
+    ax2.tick_params(axis='x', rotation=30, labelsize=7)
+    ax2.grid(True)
+    plt.tight_layout()
+    st.pyplot(fig)
+    plt.clf()
+
+with col_m:
+    st.subheader("Monthly Trends")
+    fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(7, 6))
+    sns.lineplot(x=monthly_net_profit.index.astype(str), y=monthly_net_profit.values, marker='o', ax=ax1, color='green')
+    ax1.set_title('Figure 3.3: Monthly Total Net Profit', fontsize=10)
+    ax1.set_xlabel('Month', fontsize=8)
+    ax1.set_ylabel('Total Net Profit (₹)', fontsize=8)
+    ax1.grid(True)
+    ax1.tick_params(axis='x', rotation=45, labelsize=7)
+
+    sns.lineplot(x=monthly_transactions.index.astype(str), y=monthly_transactions.values, marker='o', ax=ax2, color='orange')
+    ax2.set_title('Figure 3.4: Monthly Transactions', fontsize=10)
+    ax2.set_xlabel('Month', fontsize=8)
+    ax2.set_ylabel('Transactions', fontsize=8)
+    ax2.grid(True)
+    ax2.tick_params(axis='x', rotation=45, labelsize=7)
+    plt.tight_layout()
+    st.pyplot(fig)
+    plt.clf()
 
 # Time series decomposition for forecasting
 st.subheader("Profit Forecasting")
@@ -260,7 +281,9 @@ if len(monthly_net_profit) >= 24:
     monthly_net_profit.index = pd.to_datetime(monthly_net_profit.index)
     decomposition = seasonal_decompose(monthly_net_profit, model='additive')
     fig = decomposition.plot()
-    fig.suptitle('Figure 3.5: Time Series Decomposition of Monthly Net Profit')
+    fig.set_size_inches(10, 5)
+    fig.suptitle('Figure 3.5: Time Series Decomposition of Monthly Net Profit', fontsize=11)
+    plt.tight_layout()
     st.pyplot(fig)
     plt.clf()
 else:
@@ -276,16 +299,17 @@ forecast = fit.forecast(2)
 
 # Combine historical and forecasted data for plotting
 combined_data = pd.concat([monthly_net_profit, forecast])
-plt.figure(figsize=(15, 8))
-plt.plot(combined_data.index.astype(str), combined_data.values, marker='o', color='green', label='Historical & Forecasted Profit')
-plt.axvline(x=monthly_net_profit.index[-1].strftime('%Y-%m'), color='r', linestyle='--', label='Forecast Start')
-plt.title('Figure 3.6: Monthly Net Profit with 2-Month Forecast')
-plt.xlabel('Month')
-plt.ylabel('Total Net Profit (₹)')
-plt.xticks(rotation=45, ha='right')
-plt.legend()
-plt.grid(True)
-st.pyplot(plt.gcf())
+fig, ax = plt.subplots(figsize=(10, 4))
+ax.plot(combined_data.index.astype(str), combined_data.values, marker='o', color='green', label='Historical & Forecasted Profit')
+ax.axvline(x=monthly_net_profit.index[-1].strftime('%Y-%m'), color='r', linestyle='--', label='Forecast Start')
+ax.set_title('Figure 3.6: Monthly Net Profit with 2-Month Forecast', fontsize=11)
+ax.set_xlabel('Month', fontsize=9)
+ax.set_ylabel('Total Net Profit (₹)', fontsize=9)
+plt.xticks(rotation=45, ha='right', fontsize=8)
+ax.legend()
+ax.grid(True)
+plt.tight_layout()
+st.pyplot(fig)
 plt.clf()
 
 # --- Part 4: Geospatial Analysis ---
